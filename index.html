@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta de Navidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-deep: #081312;
+      --bg-pine: #102420;
+      --paper: #fcf6ea;
+      --paper-warm: #f5ebd6;
+      --ink: #2f2219;
+      --gold: #c89d54;
+      --gold-bright: #edd191;
+      --crimson: #7c2026;
+      --crimson-dark: #4c1014;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 105%, rgba(224, 118, 48, 0.28) 0%, transparent 52%),
+        radial-gradient(circle at 18% 18%, rgba(150, 209, 184, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 82% 22%, rgba(237, 209, 145, 0.1) 0%, transparent 42%),
+        linear-gradient(172deg, var(--bg-deep) 0%, var(--bg-pine) 58%, #181a15 100%);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px 76px;
+      position: relative;
+    }
+
+    #atmosphere-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .bokeh-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bokeh {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(22px);
+      opacity: 0.22;
+      animation: bokehFloat 12s ease-in-out infinite alternate;
+    }
+
+    .bokeh:nth-child(1) { width: 220px; height: 220px; background: #e8a74a; top: 5%; left: 6%; animation-duration: 13s; }
+    .bokeh:nth-child(2) { width: 280px; height: 280px; background: #9c2f29; bottom: 8%; right: 6%; animation-duration: 15s; }
+    .bokeh:nth-child(3) { width: 170px; height: 170px; background: #7dc0a4; top: 38%; right: 12%; animation-duration: 11s; }
+    .bokeh:nth-child(4) { width: 240px; height: 240px; background: #f2c06b; bottom: 4%; left: 16%; animation-duration: 14s; }
+    .bokeh:nth-child(5) { width: 150px; height: 150px; background: #e48e4c; top: 68%; left: 50%; animation-duration: 10s; }
+
+    @keyframes bokehFloat {
+      from { transform: translate(0, 0) scale(1); opacity: 0.16; }
+      to { transform: translate(12px, -22px) scale(1.14); opacity: 0.34; }
+    }
+
+    .music-control {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(13, 29, 26, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(237, 209, 145, 0.45);
+      color: var(--gold-bright);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+      transition: all 0.3s ease;
+    }
+
+    .music-control:hover {
+      background: rgba(24, 50, 44, 0.94);
+      border-color: var(--gold-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 16px rgba(237, 209, 145, 0.2);
+    }
+
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+    }
+
+    .music-bars span {
+      width: 2.5px;
+      background: var(--gold-bright);
+      border-radius: 2px;
+      height: 4px;
+      transition: height 0.2s ease;
+    }
+
+    .music-control.playing .music-bars span:nth-child(1) { animation: barDance 0.9s ease-in-out infinite alternate; }
+    .music-control.playing .music-bars span:nth-child(2) { animation: barDance 0.65s ease-in-out 0.15s infinite alternate; }
+    .music-control.playing .music-bars span:nth-child(3) { animation: barDance 1.05s ease-in-out 0.35s infinite alternate; }
+    .music-control.playing .music-bars span:nth-child(4) { animation: barDance 0.8s ease-in-out 0.25s infinite alternate; }
+
+    @keyframes barDance {
+      from { height: 4px; }
+      to { height: 14px; }
+    }
+
+    /* SOBRE INICIAL */
+    .envelope-wrapper {
+      position: relative;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 470px;
+      width: 100%;
+      perspective: 1200px;
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+
+    .envelope-wrapper.opening .envelope-flap {
+      transform: rotateX(175deg);
+    }
+
+    .envelope-wrapper.opening .wax-seal {
+      transform: translate(-50%, -50%) scale(1.18);
+      opacity: 0;
+    }
+
+    .envelope-wrapper.hidden {
+      opacity: 0;
+      transform: scale(0.92) translateY(-16px);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .envelope-card {
+      width: 100%;
+      aspect-ratio: 4 / 2.85;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.35), transparent 70%),
+        linear-gradient(145deg, #f6ebd4 0%, #e5d2b0 55%, #d9c198 100%);
+      border-radius: 12px;
+      position: relative;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.65),
+        0 0 40px rgba(237, 209, 145, 0.16),
+        inset 0 0 0 1.5px rgba(200, 157, 84, 0.55);
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+    }
+
+    .envelope-card:hover {
+      transform: translateY(-7px);
+      box-shadow:
+        0 36px 80px rgba(0, 0, 0, 0.72),
+        0 0 45px rgba(237, 209, 145, 0.28);
+    }
+
+    .envelope-ribbon {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .envelope-ribbon::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 24px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(160, 120, 56, 0.18), rgba(237, 209, 145, 0.45), rgba(160, 120, 56, 0.18));
+      border-left: 1px solid rgba(200, 157, 84, 0.35);
+      border-right: 1px solid rgba(200, 157, 84, 0.35);
+    }
+
+    .envelope-lines {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background:
+        linear-gradient(to bottom right, transparent 49.6%, rgba(145, 110, 62, 0.2) 50%, transparent 50.4%),
+        linear-gradient(to bottom left, transparent 49.6%, rgba(145, 110, 62, 0.2) 50%, transparent 50.4%);
+      z-index: 1;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 59%;
+      background: linear-gradient(180deg, #efe0c1 0%, #e1ca9f 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      filter: drop-shadow(0 6px 10px rgba(40, 22, 8, 0.22));
+      z-index: 3;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.4s ease, opacity 0.45s ease;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.48));
+    }
+
+    .envelope-card:hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.09) rotate(-3deg);
+    }
+
+    .wax-seal svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .envelope-title {
+      margin-top: 26px;
+      font-family: "Great Vibes", cursive;
+      font-size: 2.35rem;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+    }
+
+    .envelope-hint {
+      margin-top: 6px;
+      color: rgba(252, 246, 234, 0.84);
+      font-size: 1.18rem;
+      font-style: italic;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      animation: pulseHint 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.68; }
+      50% { opacity: 1; }
+    }
+
+    /* CARTA ABIERTA */
+    .letter-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 820px;
+      display: none;
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 1.15s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-stage.visible {
+      display: block;
+    }
+
+    .letter-stage.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-paper {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.68), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(226, 198, 149, 0.28), transparent 50%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-warm) 100%);
+      border-radius: 8px;
+      padding: 72px 62px 76px;
+      box-shadow:
+        0 32px 90px rgba(0, 0, 0, 0.68),
+        0 0 60px rgba(224, 152, 68, 0.16),
+        inset 0 0 55px rgba(176, 138, 84, 0.16);
+      border: 1.5px solid rgba(200, 157, 84, 0.55);
+    }
+
+    .letter-inner-frame {
+      position: absolute;
+      inset: 14px;
+      border: 1.2px solid rgba(200, 157, 84, 0.42);
+      pointer-events: none;
+      border-radius: 4px;
+    }
+
+    .letter-inner-frame::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed rgba(200, 157, 84, 0.26);
+      border-radius: 2px;
+    }
+
+    .corner-ornament {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+    .corner-tl { top: 18px; left: 18px; }
+    .corner-tr { top: 18px; right: 18px; transform: scaleX(-1); }
+    .corner-bl { bottom: 18px; left: 18px; transform: scaleY(-1); }
+    .corner-br { bottom: 18px; right: 18px; transform: scale(-1); }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .bell-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .bell-divider .line {
+      height: 1px;
+      width: 90px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .script-date {
+      font-family: "Great Vibes", cursive;
+      font-size: 2.55rem;
+      color: var(--crimson);
+      line-height: 1.2;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .poem {
+      font-size: 1.28rem;
+      line-height: 1.88;
+      color: var(--ink);
+      text-align: left;
+      letter-spacing: 0.01em;
+    }
+
+    .stanza-block {
+      margin-bottom: 48px;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+
+    .stanza-block.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stanza-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .stanza-block:first-child p::first-letter {
+      font-family: "Great Vibes", cursive;
+      float: left;
+      font-size: 3.7rem;
+      line-height: 0.78;
+      padding: 6px 10px 0 0;
+      color: var(--crimson);
+      text-shadow: 1px 1px 0 rgba(200, 157, 84, 0.45);
+    }
+
+    /* Marco elegante de galería para cada ilustración */
+    .poem-illustration {
+      margin: 26px auto 0;
+      max-width: 560px;
+      border-radius: 14px;
+      padding: 7px;
+      background: linear-gradient(135deg, rgba(200, 157, 84, 0.55), rgba(255, 248, 232, 0.75), rgba(168, 126, 56, 0.5));
+      box-shadow:
+        0 14px 34px rgba(40, 26, 16, 0.2),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+    }
+
+    .poem-illustration svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 9px;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .letter-footer {
+      margin-top: 46px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 660px) {
+      body {
+        padding: 66px 10px 48px;
+      }
+
+      .letter-paper {
+        padding: 48px 24px 54px;
+      }
+
+      .corner-ornament {
+        width: 52px;
+        height: 52px;
+      }
+
+      .script-date {
+        font-size: 2rem;
+      }
+
+      .poem {
+        font-size: 1.13rem;
+        line-height: 1.8;
+      }
+
+      .stanza-block {
+        margin-bottom: 36px;
+      }
+
+      .wax-seal {
+        width: 82px;
+        height: 82px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bokeh-layer" aria-hidden="true">
+    <div class="bokeh"></div>
+    <div class="bokeh"></div>
+    <div class="bokeh"></div>
+    <div class="bokeh"></div>
+    <div class="bokeh"></div>
+  </div>
+
+  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+
+  <!-- Control de música -->
+  <button id="music-btn" class="music-control" type="button" aria-label="Controlar música navideña">
+    <span class="music-bars" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </span>
+    <span id="music-label">Música: Pausada</span>
+  </button>
+
+  <!-- Sobre inicial con sello de pata de lobo -->
+  <div id="envelope-wrapper" class="envelope-wrapper">
+    <div id="envelope-card" class="envelope-card" role="button" tabindex="0" aria-label="Abrir carta de Navidad">
+      <div class="envelope-ribbon"></div>
+      <div class="envelope-lines"></div>
+      <div class="envelope-flap"></div>
+
+      <!-- Sello de cera con PATA DE LOBO -->
+      <div class="wax-seal" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <radialGradient id="waxGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#b4373e" />
+              <stop offset="55%" stop-color="#7c2026" />
+              <stop offset="100%" stop-color="#480d11" />
+            </radialGradient>
+            <linearGradient id="goldEmboss" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f6e0a5" />
+              <stop offset="50%" stop-color="#d4aa5a" />
+              <stop offset="100%" stop-color="#9e7430" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M60 6 C72 5, 83 10, 91 16 C101 22, 111 33, 113 46 C116 58, 114 72, 107 84 C101 95, 92 106, 78 111 C65 116, 51 115, 39 110 C25 104, 15 95, 10 81 C5 67, 6 51, 12 38 C17 26, 26 15, 39 10 C46 7, 53 6, 60 6 Z"
+            fill="url(#waxGrad)"
+          />
+          <circle cx="60" cy="60" r="41" fill="none" stroke="#531217" stroke-width="3.5" opacity="0.7" />
+          <circle cx="60" cy="60" r="39" fill="none" stroke="url(#goldEmboss)" stroke-width="1.4" opacity="0.85" />
+
+          <!-- PATA DE LOBO -->
+          <g fill="url(#goldEmboss)" stroke="#3d0b0e" stroke-width="0.9">
+            <path d="M34 39 L30 31 L36 37 Z" />
+            <path d="M51 28 L50 19 L55 27 Z" />
+            <path d="M69 28 L70 19 L65 27 Z" />
+            <path d="M86 39 L90 31 L84 37 Z" />
+            <ellipse cx="36" cy="46" rx="5.5" ry="8.5" transform="rotate(-22 36 46)" />
+            <ellipse cx="52" cy="36" rx="5.6" ry="9.2" transform="rotate(-7 52 36)" />
+            <ellipse cx="68" cy="36" rx="5.6" ry="9.2" transform="rotate(7 68 36)" />
+            <ellipse cx="84" cy="46" rx="5.5" ry="8.5" transform="rotate(22 84 46)" />
+            <path d="M60 52 C68 52, 76 62, 77 70 C78 78, 72 84, 65 81 C62 80, 61 78, 60 78 C59 78, 58 80, 55 81 C48 84, 42 78, 43 70 C44 62, 52 52, 60 52 Z" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="envelope-title">Para ti, en esta Navidad</div>
+    <p class="envelope-hint">Toca el sello para abrir tu carta</p>
+  </div>
+
+  <!-- Carta abierta -->
+  <main id="letter-stage" class="letter-stage">
+    <section class="letter-paper">
+      <div class="letter-inner-frame"></div>
+
+      <svg class="corner-ornament corner-tl" viewBox="0 0 90 90" fill="none" aria-hidden="true">
+        <path d="M8 56C16 40 25 28 43 16C31 32 24 44 18 62" stroke="#1f4937" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M16 25C25 16 40 10 58 8C42 17 31 26 22 39" stroke="#2d5f49" stroke-width="2" stroke-linecap="round"/>
+        <path d="M14 42C26 36 37 28 50 22" stroke="#c89d54" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+        <circle cx="20" cy="20" r="3.8" fill="#8b2026"/>
+        <circle cx="28" cy="15" r="3.1" fill="#a82c32"/>
+        <circle cx="14" cy="27" r="2.8" fill="#73191e"/>
+        <circle cx="46" cy="14" r="2" fill="#edd191"/>
+        <circle cx="26" cy="36" r="1.7" fill="#edd191"/>
+      </svg>
+      <svg class="corner-ornament corner-tr" viewBox="0 0 90 90" fill="none" aria-hidden="true">
+        <path d="M8 56C16 40 25 28 43 16C31 32 24 44 18 62" stroke="#1f4937" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M16 25C25 16 40 10 58 8C42 17 31 26 22 39" stroke="#2d5f49" stroke-width="2" stroke-linecap="round"/>
+        <path d="M14 42C26 36 37 28 50 22" stroke="#c89d54" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+        <circle cx="20" cy="20" r="3.8" fill="#8b2026"/>
+        <circle cx="28" cy="15" r="3.1" fill="#a82c32"/>
+        <circle cx="14" cy="27" r="2.8" fill="#73191e"/>
+        <circle cx="46" cy="14" r="2" fill="#edd191"/>
+        <circle cx="26" cy="36" r="1.7" fill="#edd191"/>
+      </svg>
+      <svg class="corner-ornament corner-bl" viewBox="0 0 90 90" fill="none" aria-hidden="true">
+        <path d="M8 56C16 40 25 28 43 16C31 32 24 44 18 62" stroke="#1f4937" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M16 25C25 16 40 10 58 8C42 17 31 26 22 39" stroke="#2d5f49" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="3.6" fill="#8b2026"/>
+        <circle cx="28" cy="15" r="2.8" fill="#a82c32"/>
+      </svg>
+      <svg class="corner-ornament corner-br" viewBox="0 0 90 90" fill="none" aria-hidden="true">
+        <path d="M8 56C16 40 25 28 43 16C31 32 24 44 18 62" stroke="#1f4937" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M16 25C25 16 40 10 58 8C42 17 31 26 22 39" stroke="#2d5f49" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="3.6" fill="#8b2026"/>
+        <circle cx="28" cy="15" r="2.8" fill="#a82c32"/>
+      </svg>
+
+      <header class="letter-header">
+        <div class="bell-divider" aria-hidden="true">
+          <span class="line"></span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3a1 1 0 0 1 1 1v.55A6.5 6.5 0 0 1 18.5 11v3.7l1.35 1.8a.75.75 0 0 1-.6 1.2H4.75a.75.75 0 0 1-.6-1.2l1.35-1.8V11A6.5 6.5 0 0 1 11 4.55V4a1 1 0 0 1 1-1zm-2.4 15.8h4.8a2.4 2.4 0 0 1-4.8 0z"/>
+          </svg>
+          <span class="line"></span>
+        </div>
+        <div class="script-date">Feliz Navidad</div>
+      </header>
+
+      <!-- POEMA EXACTO + ILUSTRACIONES DE ESTILO PICTÓRICO -->
+      <article class="poem">
+
+        <!-- Párrafo 1 -->
+        <div class="stanza-block">
+          <p>Conejo de menta que de las gruesas capas de nieve te alzas, tan pequeño que te hundes con la fragilidad de una gota de roció entre hojas, saltas entre las invernales tormentas con la delicadeza de un copo de nieve, derrites tu camino con el calor del corazón, lates y lates perdido en la tormenta como un pequeño faro que disipa la niebla</p>
+          <figure class="poem-illustration" aria-hidden="true">
+            <!-- Ilustración 1: Acuarela invernal con silueta grácil de conejo menta, gota de rocío en helecho y faro cálido -->
+            <svg viewBox="0 0 640 270">
+              <defs>
+                <linearGradient id="sky1" x1="0" y1="0" x2="0.3" y2="1">
+                  <stop offset="0%" stop-color="#0b1d24" />
+                  <stop offset="55%" stop-color="#173840" />
+                  <stop offset="100%" stop-color="#2c5358" />
+                </linearGradient>
+                <radialGradient id="mistGlow1" cx="50%" cy="62%" r="48%">
+                  <stop offset="0%" stop-color="#ffe7a8" stop-opacity="0.9" />
+                  <stop offset="30%" stop-color="#f7b267" stop-opacity="0.38" />
+                  <stop offset="70%" stop-color="#9ad8c4" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#173840" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="snow1a" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#c6dfe6" />
+                  <stop offset="100%" stop-color="#7fa1ae" />
+                </linearGradient>
+                <linearGradient id="snow1b" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f2f9fb" />
+                  <stop offset="100%" stop-color="#c2dce4" />
+                </linearGradient>
+                <linearGradient id="bunnyCoat" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#dcf7eb" />
+                  <stop offset="60%" stop-color="#9cdbc1" />
+                  <stop offset="100%" stop-color="#5da88d" />
+                </linearGradient>
+                <filter id="blurSoft1"><feGaussianBlur stdDeviation="9" /></filter>
+                <filter id="glowMini1"><feGaussianBlur stdDeviation="3.5" /></filter>
+              </defs>
+              <rect width="640" height="270" fill="url(#sky1)" />
+              <!-- Niebla atmosférica -->
+              <ellipse cx="190" cy="185" rx="240" ry="42" fill="#b4dce0" opacity="0.16" filter="url(#blurSoft1)" />
+              <ellipse cx="460" cy="165" rx="230" ry="38" fill="#cbe8eb" opacity="0.14" filter="url(#blurSoft1)" />
+              <!-- Faro de luz cálida en el corazón -->
+              <circle cx="326" cy="164" r="150" fill="url(#mistGlow1)" />
+              <!-- Montañas/dunas suaves de nieve al fondo -->
+              <path d="M0 198 C120 162, 230 188, 360 170 C475 154, 560 176, 640 168 L640 270 L0 270 Z" fill="url(#snow1a)" opacity="0.55" />
+              <path d="M0 218 C145 190, 260 222, 395 204 C500 190, 575 212, 640 202 L640 270 L0 270 Z" fill="url(#snow1b)" />
+              <!-- Camino derretido suave bajo el conejo -->
+              <ellipse cx="324" cy="222" rx="68" ry="12" fill="#ffe1a3" opacity="0.35" filter="url(#glowMini1)" />
+
+              <!-- Hojas botánicas delicadas con gota de rocío a la izquierda -->
+              <g transform="translate(38, 165)">
+                <path d="M0 86 C26 42, 68 18, 118 8 C84 36, 48 64, 0 86 Z" fill="#214d43" />
+                <path d="M12 88 C45 58, 92 42, 138 42 C96 62, 54 78, 12 88 Z" fill="#2f695b" />
+                <path d="M18 76 C52 54, 86 46, 124 44" stroke="#6aa895" stroke-width="1" fill="none" opacity="0.6" />
+                <!-- Gota de rocío cristalina -->
+                <path d="M98 16 C103 24, 105 30, 98 34 C91 30, 93 24, 98 16 Z" fill="#dff9ff" opacity="0.92" />
+                <circle cx="96" cy="26" r="1.4" fill="#ffffff" />
+              </g>
+
+              <!-- Silueta anatómica grácil del conejo de menta -->
+              <g transform="translate(284, 128)">
+                <!-- Sombra suave -->
+                <ellipse cx="38" cy="94" rx="30" ry="7" fill="#4f7c80" opacity="0.3" />
+                <!-- Orejas elegantes -->
+                <path d="M36 30 C27 12, 23 -6, 30 -10 C37 -12, 43 8, 43 28 Z" fill="url(#bunnyCoat)" />
+                <path d="M44 28 C44 6, 49 -12, 56 -9 C62 -6, 56 14, 49 30 Z" fill="url(#bunnyCoat)" />
+                <path d="M47 24 C47 9, 51 -4, 54 -3 C57 -1, 53 12, 49 25 Z" fill="#effcf6" opacity="0.55" />
+                <!-- Cuerpo curvo alzado en la nieve -->
+                <path d="M16 78 C6 76, 4 64, 12 58 C18 40, 34 34, 47 36 C56 38, 61 48, 56 60 C62 72, 56 88, 36 90 C22 91, 14 85, 16 78 Z" fill="url(#bunnyCoat)" />
+                <!-- Colita esponjosa -->
+                <circle cx="11" cy="70" r="7.5" fill="#e8fbf2" />
+                <!-- Cabeza perfilada -->
+                <path d="M36 38 C36 25, 48 20, 58 24 C66 27, 68 35, 63 41 C58 46, 46 47, 36 38 Z" fill="url(#bunnyCoat)" />
+                <!-- Ojo expresivo -->
+                <circle cx="55" cy="31" r="2.2" fill="#172426" />
+                <circle cx="55.8" cy="30.2" r="0.8" fill="#ffffff" />
+                <!-- Corazón luminoso en su pecho -->
+                <circle cx="43" cy="60" r="10" fill="#ffd98a" opacity="0.35" filter="url(#glowMini1)" />
+                <path d="M43 56 C43 53, 38 53, 38 57 C38 61, 43 64, 43 64 C43 64, 48 61, 48 57 C48 53, 43 53, 43 56 Z" fill="#ffe4a3" />
+              </g>
+
+              <!-- Copos cristalinos delicados -->
+              <g stroke="#ffffff" stroke-width="1" opacity="0.8">
+                <path d="M140 50 L140 62 M134 56 L146 56 M136 52 L144 60 M144 52 L136 60" />
+                <path d="M510 68 L510 80 M504 74 L516 74 M506 70 L514 78 M514 70 L506 78" />
+                <path d="M438 36 L438 44 M434 40 L442 40" />
+              </g>
+              <g fill="#ffffff" opacity="0.75">
+                <circle cx="220" cy="48" r="1.6" /><circle cx="275" cy="84" r="1.3" />
+                <circle cx="385" cy="54" r="1.8" /><circle cx="565" cy="112" r="1.5" />
+                <circle cx="95" cy="96" r="1.4" />
+              </g>
+            </svg>
+          </figure>
+        </div>
+
+        <!-- Párrafo 2 -->
+        <div class="stanza-block">
+          <p>El reloj del tiempo quiebra tu andar con un frio que congela corazones, la tormenta se siente eterna mientras el suave latido trata de derretir hielo, sientes las miradas de las sombras buscando tu aliento, mientras mas te congelas mas eterna se siente la noche</p>
+          <figure class="poem-illustration" aria-hidden="true">
+            <!-- Ilustración 2: Reloj antiguo ornamentado escarchado entre pinos oscuros y bruma nocturna -->
+            <svg viewBox="0 0 640 270">
+              <defs>
+                <linearGradient id="sky2" x1="0" y1="0" x2="0.8" y2="1">
+                  <stop offset="0%" stop-color="#060b14" />
+                  <stop offset="50%" stop-color="#0e1b2d" />
+                  <stop offset="100%" stop-color="#070e18" />
+                </linearGradient>
+                <radialGradient id="clockFace" cx="50%" cy="48%" r="52%">
+                  <stop offset="0%" stop-color="#223e57" />
+                  <stop offset="70%" stop-color="#112233" />
+                  <stop offset="100%" stop-color="#0a131f" />
+                </radialGradient>
+                <linearGradient id="goldRim2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#a7d2e8" />
+                  <stop offset="50%" stop-color="#d4b982" />
+                  <stop offset="100%" stop-color="#6e99b5" />
+                </linearGradient>
+                <filter id="glow2"><feGaussianBlur stdDeviation="5" /></filter>
+              </defs>
+              <rect width="640" height="270" fill="url(#sky2)" />
+              <!-- Bosque lejano entre niebla oscura -->
+              <path d="M0 270 L0 165 L28 110 L54 168 L85 95 L118 175 L155 128 L195 270 Z" fill="#050911" opacity="0.9" />
+              <path d="M640 270 L640 155 L605 102 L575 162 L542 88 L508 170 L465 125 L430 270 Z" fill="#050911" opacity="0.9" />
+              <!-- Sombras suaves de la noche -->
+              <ellipse cx="320" cy="245" rx="300" ry="38" fill="#173047" opacity="0.28" filter="url(#glow2)" />
+
+              <!-- Reloj antiguo congelado en el centro -->
+              <g transform="translate(320, 134)">
+                <!-- Corona del reloj de bolsillo -->
+                <rect x="-8" y="-88" width="16" height="14" rx="3" fill="url(#goldRim2)" />
+                <circle cx="0" cy="-94" r="9" fill="none" stroke="url(#goldRim2)" stroke-width="2.5" />
+                <!-- Aura fría -->
+                <circle r="84" fill="#7fc2e0" opacity="0.12" filter="url(#glow2)" />
+                <!-- Cuerpo del reloj -->
+                <circle r="76" fill="url(#clockFace)" stroke="url(#goldRim2)" stroke-width="3.2" />
+                <circle r="67" fill="none" stroke="#9ad2ea" stroke-width="0.9" opacity="0.5" />
+                <!-- Marcas de horas delicadas -->
+                <g stroke="#b7e2f5" stroke-width="1.5" opacity="0.7">
+                  <line x1="0" y1="-63" x2="0" y2="-55" /><line x1="0" y1="55" x2="0" y2="63" />
+                  <line x1="-63" y1="0" x2="-55" y2="0" /><line x1="55" y1="0" x2="63" y2="0" />
+                  <line x1="31" y1="-54" x2="27" y2="-48" /><line x1="54" y1="-31" x2="48" y2="-27" />
+                  <line x1="-31" y1="-54" x2="-27" y2="-48" /><line x1="-54" y1="-31" x2="-48" y2="-27" />
+                  <line x1="31" y1="54" x2="27" y2="48" /><line x1="54" y1="31" x2="48" y2="27" />
+                  <line x1="-31" y1="54" x2="-27" y2="48" /><line x1="-54" y1="31" x2="-48" y2="27" />
+                </g>
+                <!-- Cristales de hielo y grieta fina -->
+                <path d="M-44 -46 L-14 -16 L-22 8 L10 38 L24 62" fill="none" stroke="#e4f7ff" stroke-width="1.2" opacity="0.75" />
+                <path d="M-14 -16 L8 -28" fill="none" stroke="#e4f7ff" stroke-width="0.9" opacity="0.6" />
+                <!-- Manecillas finas ornamentales -->
+                <path d="M0 4 L-2.5 -44 L0 -50 L2.5 -44 Z" fill="#e8f6fc" />
+                <path d="M-3 -2 L32 22 L36 25 L30 25 Z" fill="#d8c08a" />
+                <!-- Latido cálido en el eje central -->
+                <circle cx="0" cy="0" r="14" fill="#f7a05b" opacity="0.28" filter="url(#glow2)" />
+                <path d="M0 -4 C0 -9 -7 -9 -7 -3.5 C-7 1.5 0 6.5 0 6.5 C0 6.5 7 1.5 7 -3.5 C7 -9 0 -9 0 -4 Z" fill="#ffbf78" />
+              </g>
+
+              <!-- Trazos sutiles de viento gélido -->
+              <g fill="none" stroke="#b9e2f5" opacity="0.24" stroke-linecap="round">
+                <path d="M24 72 C105 52, 168 82, 224 64" stroke-width="1.2" />
+                <path d="M412 64 C480 46, 548 76, 616 58" stroke-width="1.2" />
+                <path d="M68 214 C165 192, 240 222, 310 206" stroke-width="1" />
+                <path d="M350 218 C435 198, 515 224, 595 204" stroke-width="1" />
+              </g>
+            </svg>
+          </figure>
+        </div>
+
+        <!-- Párrafo 3 -->
+        <div class="stanza-block">
+          <p>Mientras mas se oscurece la noche mas brilla tu luz, tu sendero se ve difícil, déjame iluminarte a mi corazón, el camino podría ser frágil, pero con la paciencia hasta el hielo más frágil parece acero, derrite el camino con amor, la nieve parece polvo esparciéndose en el tiempo, los caminos se despejan, tus ojos brillan hasta la madriguera cálida</p>
+          <figure class="poem-illustration" aria-hidden="true">
+            <!-- Ilustración 3: Madriguera iluminada entre raíces bajo cielo estrellado y sendero de polvo dorado -->
+            <svg viewBox="0 0 640 270">
+              <defs>
+                <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#07111c" />
+                  <stop offset="65%" stop-color="#112233" />
+                  <stop offset="100%" stop-color="#1c2f3b" />
+                </linearGradient>
+                <radialGradient id="warmDoor3" cx="50%" cy="55%" r="55%">
+                  <stop offset="0%" stop-color="#fff4cc" />
+                  <stop offset="35%" stop-color="#ffbe61" stop-opacity="0.82" />
+                  <stop offset="70%" stop-color="#d46b27" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="#d46b27" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="lightBeam3" x1="1" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffe59e" stop-opacity="0.58" />
+                  <stop offset="100%" stop-color="#ffe59e" stop-opacity="0" />
+                </linearGradient>
+                <filter id="blur3"><feGaussianBlur stdDeviation="8" /></filter>
+              </defs>
+              <rect width="640" height="270" fill="url(#sky3)" />
+              <!-- Estrellas en el cielo oscuro -->
+              <g fill="#fff0c7">
+                <circle cx="72" cy="44" r="1.4" opacity="0.8" /><circle cx="148" cy="76" r="1" opacity="0.6" />
+                <circle cx="236" cy="34" r="1.7" opacity="0.9" /><circle cx="332" cy="58" r="1.2" opacity="0.7" />
+                <circle cx="425" cy="32" r="1.5" opacity="0.85" /><circle cx="545" cy="52" r="1.3" opacity="0.75" />
+              </g>
+
+              <!-- Colina arbolada de la madriguera -->
+              <path d="M295 232 C370 120, 505 90, 640 135 L640 270 L280 270 Z" fill="#131f1b" />
+              <!-- Nieve despejándose en primer plano -->
+              <path d="M0 212 C135 186, 285 218, 435 204 C525 196, 585 214, 640 206 L640 270 L0 270 Z" fill="#cfe2e8" />
+              <!-- Halo luminoso de la madriguera -->
+              <circle cx="496" cy="172" r="125" fill="url(#warmDoor3)" />
+              <!-- Haz de luz cálida extendiéndose por el camino -->
+              <polygon points="480,194 522,194 255,270 110,270" fill="url(#lightBeam3)" />
+              <!-- Raíces y arco de madera alrededor de la madriguera -->
+              <path d="M448 206 C452 146, 540 146, 544 206" fill="none" stroke="#3d2415" stroke-width="11" stroke-linecap="round" />
+              <path d="M466 206 L466 176 A30 30 0 0 1 526 176 L526 206 Z" fill="#ffd98a" stroke="#59351e" stroke-width="3" />
+              <path d="M474 206 L474 178 A22 22 0 0 1 518 178 L518 206 Z" fill="#fff5d1" />
+
+              <!-- Polvo dorado de nieve derritiéndose en el aire -->
+              <g fill="#ffe6a3" opacity="0.9">
+                <circle cx="198" cy="224" r="2.2" /><circle cx="242" cy="212" r="1.6" />
+                <circle cx="290" cy="202" r="2.4" /><circle cx="338" cy="192" r="1.5" />
+                <circle cx="386" cy="184" r="2.1" /><circle cx="428" cy="178" r="1.8" />
+              </g>
+
+              <!-- Pequeña silueta elegante del conejo avanzando hacia la luz -->
+              <g transform="translate(152, 200)">
+                <path d="M12 20 C6 18, 6 12, 13 11 C19 8, 28 8, 32 13 C36 16, 35 22, 28 24 C21 25, 14 23, 12 20 Z" fill="#9cdbc1" />
+                <path d="M26 10 C25 2, 27 -5, 30 -5 C33 -4, 32 4, 29 11 Z" fill="#9cdbc1" />
+                <path d="M31 11 C32 3, 35 -4, 37 -3 C39 -1, 37 6, 33 12 Z" fill="#9cdbc1" />
+                <circle cx="33" cy="13" r="1.3" fill="#ffe89c" />
+              </g>
+            </svg>
+          </figure>
+        </div>
+
+        <!-- Párrafo 4 -->
+        <div class="stanza-block">
+          <p>Oh conejito que llegas a mi madriguera puedo ver puede tus ojos chocar con los míos, perlas negras contra perlas de miel, tan abierto y tan expresivos que son solo ver su brillo vez la fragilidad del otro, almas que por coincidencia se encontraron, que por coincidencia se permiten conocer y que por coincidencia se permiten amar</p>
+          <figure class="poem-illustration" aria-hidden="true">
+            <!-- Ilustración 4: Perla negra lunar y perla de miel luminosa en terciopelo cálido con hilos dorados de almas -->
+            <svg viewBox="0 0 640 270">
+              <defs>
+                <radialGradient id="bg4new" cx="50%" cy="50%" r="72%">
+                  <stop offset="0%" stop-color="#3a2016" />
+                  <stop offset="65%" stop-color="#1c110e" />
+                  <stop offset="100%" stop-color="#0d0908" />
+                </radialGradient>
+                <radialGradient id="onyxPearl" cx="34%" cy="30%" r="68%">
+                  <stop offset="0%" stop-color="#8b9ab0" />
+                  <stop offset="28%" stop-color="#2c3542" />
+                  <stop offset="68%" stop-color="#101318" />
+                  <stop offset="100%" stop-color="#050608" />
+                </radialGradient>
+                <radialGradient id="amberPearl" cx="34%" cy="30%" r="68%">
+                  <stop offset="0%" stop-color="#fff8d4" />
+                  <stop offset="32%" stop-color="#f2b857" />
+                  <stop offset="72%" stop-color="#b56418" />
+                  <stop offset="100%" stop-color="#5e2b07" />
+                </radialGradient>
+                <filter id="glow4"><feGaussianBlur stdDeviation="10" /></filter>
+              </defs>
+              <rect width="640" height="270" fill="url(#bg4new)" />
+              <!-- Resplandores suaves tras cada perla -->
+              <circle cx="215" cy="135" r="72" fill="#89a8c4" opacity="0.16" filter="url(#glow4)" />
+              <circle cx="425" cy="135" r="78" fill="#f0a846" opacity="0.24" filter="url(#glow4)" />
+
+              <!-- Cintas etéreas de dos almas encontrándose -->
+              <path d="M40 135 C140 52, 235 215, 320 135 C405 55, 500 215, 600 135" fill="none" stroke="#f5cf84" stroke-width="1.6" opacity="0.55" />
+              <path d="M40 135 C140 215, 235 52, 320 135 C405 215, 500 55, 600 135" fill="none" stroke="#a6e2c8" stroke-width="1.3" opacity="0.45" />
+
+              <!-- Perla Negra (con reflejo lunar y cáustica inferior) -->
+              <g transform="translate(215, 135)">
+                <ellipse cx="0" cy="48" rx="34" ry="7" fill="#000000" opacity="0.55" filter="url(#glow4)" />
+                <circle r="38" fill="url(#onyxPearl)" />
+                <circle r="38" fill="none" stroke="#b0c4d9" stroke-width="0.8" opacity="0.4" />
+                <!-- Reflejo de ventana / luz cálida en la perla -->
+                <ellipse cx="-13" cy="-14" rx="9" ry="5.5" transform="rotate(-30 -13 -14)" fill="#ffffff" opacity="0.85" />
+                <circle cx="-18" cy="-5" r="2.2" fill="#ffffff" opacity="0.65" />
+                <path d="M-16 26 Q0 34 18 24" fill="none" stroke="#f5c97b" stroke-width="1.8" opacity="0.35" stroke-linecap="round" />
+              </g>
+
+              <!-- Perla de Miel (cálida y luminosa) -->
+              <g transform="translate(425, 135)">
+                <ellipse cx="0" cy="48" rx="34" ry="7" fill="#000000" opacity="0.55" filter="url(#glow4)" />
+                <circle r="38" fill="url(#amberPearl)" />
+                <circle r="38" fill="none" stroke="#ffe7ad" stroke-width="0.9" opacity="0.55" />
+                <ellipse cx="-13" cy="-14" rx="9" ry="5.5" transform="rotate(-30 -13 -14)" fill="#ffffff" opacity="0.88" />
+                <circle cx="-18" cy="-5" r="2.2" fill="#ffffff" opacity="0.7" />
+                <path d="M-16 26 Q0 34 18 24" fill="none" stroke="#fff3c4" stroke-width="2" opacity="0.45" stroke-linecap="round" />
+              </g>
+
+              <!-- Chispa dorada central de coincidencia -->
+              <g transform="translate(320, 135)">
+                <circle r="16" fill="#ffe6a3" opacity="0.35" filter="url(#glow4)" />
+                <path d="M0 -18 L2.5 -2.5 L18 0 L2.5 2.5 L0 18 L-2.5 2.5 L-18 0 L-2.5 -2.5 Z" fill="#fff7d6" />
+              </g>
+            </svg>
+          </figure>
+        </div>
+
+        <!-- Párrafo 5 -->
+        <div class="stanza-block">
+          <p>Posa tu dolor en mis brazos, posa tu mirada en mi corazón y posa tus lagrimas en mis labios, sentiré cada fragmento de ese corazón dañado, reparare tu dolor con el frágil lienzo de mis palabras, déjame dibujar en ti una sonrisa que ni la noche borre, no dejare apagar ese brillo que tanto despierta en ti, déjame ser la llama que necesitas en la tormenta</p>
+          <figure class="poem-illustration" aria-hidden="true">
+            <!-- Ilustración 5: Corazón de porcelana carmesí reparado en oro (Kintsugi) envuelto en una llama serena -->
+            <svg viewBox="0 0 640 270">
+              <defs>
+                <radialGradient id="bg5new" cx="50%" cy="54%" r="65%">
+                  <stop offset="0%" stop-color="#471f17" />
+                  <stop offset="60%" stop-color="#191318" />
+                  <stop offset="100%" stop-color="#0b1018" />
+                </radialGradient>
+                <radialGradient id="flameGlow5" cx="50%" cy="55%" r="50%">
+                  <stop offset="0%" stop-color="#ffe09e" stop-opacity="0.92" />
+                  <stop offset="40%" stop-color="#eb8238" stop-opacity="0.42" />
+                  <stop offset="100%" stop-color="#eb8238" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="heartPorcelain" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#a8333a" />
+                  <stop offset="55%" stop-color="#6e1a20" />
+                  <stop offset="100%" stop-color="#3d0b0f" />
+                </linearGradient>
+                <filter id="blur5"><feGaussianBlur stdDeviation="8" /></filter>
+              </defs>
+              <rect width="640" height="270" fill="url(#bg5new)" />
+              <!-- Tormenta sutil en los extremos -->
+              <g stroke="#92b5cc" stroke-width="0.9" opacity="0.22">
+                <line x1="48" y1="26" x2="36" y2="54" /><line x1="88" y1="68" x2="76" y2="96" />
+                <line x1="592" y1="34" x2="580" y2="62" /><line x1="554" y1="84" x2="542" y2="112" />
+                <line x1="72" y1="165" x2="60" y2="193" /><line x1="576" y1="172" x2="564" y2="200" />
+              </g>
+              <!-- Resplandor cálido central -->
+              <circle cx="320" cy="142" r="135" fill="url(#flameGlow5)" />
+              <!-- Llama fluida de dos capas -->
+              <path d="M320 26 C355 72, 405 112, 392 168 C382 208, 352 226, 320 226 C288 226, 258 208, 248 168 C235 112, 285 72, 320 26 Z" fill="#f07e32" opacity="0.26" filter="url(#blur5)" />
+              <path d="M320 48 C348 88, 378 120, 369 166 C362 196, 342 212, 320 212 C298 212, 278 196, 271 166 C262 120, 292 88, 320 48 Z" fill="#ffbe5c" opacity="0.34" />
+
+              <!-- Corazón escultórico reparado con vetas de oro -->
+              <g transform="translate(320, 152)">
+                <path d="M0 -28 C0 -50, -40 -54, -44 -20 C-48 14, 0 46, 0 46 C0 46, 48 14, 44 -20 C40 -54, 0 -50, 0 -28 Z" fill="url(#heartPorcelain)" stroke="#f6cb7a" stroke-width="1.4" />
+                <!-- Reflejo de porcelana -->
+                <path d="M-28 -26 C-32 -18, -32 -8, -26 0" fill="none" stroke="#ffd2d5" stroke-width="2.4" opacity="0.35" stroke-linecap="round" />
+                <!-- Vetas doradas de kintsugi -->
+                <path d="M-18 -31 L-6 -12 L-14 7 L-2 25 L0 44" fill="none" stroke="#ffe7a3" stroke-width="2" stroke-linecap="round" />
+                <path d="M22 -22 L8 -2 L17 15 L4 32" fill="none" stroke="#ffe7a3" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M-6 -12 L10 -16" fill="none" stroke="#ffe7a3" stroke-width="1.3" stroke-linecap="round" />
+              </g>
+
+              <!-- Chispas doradas ascendentes -->
+              <g fill="#ffe8ab">
+                <circle cx="268" cy="98" r="2" opacity="0.85" /><circle cx="372" cy="92" r="2.2" opacity="0.9" />
+                <circle cx="294" cy="64" r="1.5" opacity="0.7" /><circle cx="348" cy="60" r="1.6" opacity="0.75" />
+              </g>
+            </svg>
+          </figure>
+        </div>
+
+        <!-- Párrafo 6 -->
+        <div class="stanza-block">
+          <p>Mi chimenea tiene palabras de aliento, mi sofá relleno con el suave susurro de esperanzas, acuéstate que el espacio es amplio, déjame cantarte esta noche con mi voz, que mis palabras llenen de paz ese corazón y que el bostezo del sueño te llene de la calidez para dormir en paz, conejito que llegaste a mi vida, escucha el tintineo de mi campanita como un latido que piensa en ti, mientras tus ojos se cierran cálidamente con mi voz</p>
+          <figure class="poem-illustration" aria-hidden="true">
+            <!-- Ilustración 6: Campanita dorada navideña entre ramas de pino y el cálido resplandor de la chimenea -->
+            <svg viewBox="0 0 640 270">
+              <defs>
+                <radialGradient id="hearthRoom" cx="35%" cy="72%" r="65%">
+                  <stop offset="0%" stop-color="#6b3019" />
+                  <stop offset="48%" stop-color="#321811" />
+                  <stop offset="100%" stop-color="#140b09" />
+                </radialGradient>
+                <radialGradient id="fireGlow6" cx="50%" cy="68%" r="50%">
+                  <stop offset="0%" stop-color="#ffdc8a" stop-opacity="0.95" />
+                  <stop offset="45%" stop-color="#e36d24" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#e36d24" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="goldBell6" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff0b8" />
+                  <stop offset="45%" stop-color="#dfb15b" />
+                  <stop offset="100%" stop-color="#8c5c19" />
+                </linearGradient>
+                <filter id="blur6"><feGaussianBlur stdDeviation="8" /></filter>
+              </defs>
+              <rect width="640" height="270" fill="url(#hearthRoom)" />
+              <!-- Resplandor suave del hogar a la izquierda -->
+              <circle cx="195" cy="185" r="165" fill="url(#fireGlow6)" />
+              <!-- Arco de piedra de la chimenea -->
+              <path d="M95 250 L95 142 A100 88 0 0 1 295 142 L295 250" fill="none" stroke="#4f2c1f" stroke-width="18" />
+              <path d="M112 250 L112 146 A83 72 0 0 1 278 146 L278 250 Z" fill="#170a07" />
+              <!-- Llamas suaves danzantes -->
+              <path d="M195 144 C216 174, 234 198, 224 236 L166 236 C156 198, 174 174, 195 144 Z" fill="#e86a24" opacity="0.85" />
+              <path d="M195 168 C208 188, 217 208, 210 236 L180 236 C173 208, 182 188, 195 168 Z" fill="#ffd97d" />
+
+              <!-- Ramo de pino navideño con la campanita dorada colgando a la derecha -->
+              <path d="M365 0 C410 38, 465 56, 540 52" fill="none" stroke="#284c3c" stroke-width="6" stroke-linecap="round" />
+              <path d="M405 32 L386 52 M425 40 L410 62 M448 46 L438 70 M476 50 L470 74 M505 52 L506 74" stroke="#36634e" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="430" cy="44" r="4" fill="#9c262b" />
+              <circle cx="440" cy="48" r="3.5" fill="#b83238" />
+
+              <!-- Campanita ornamentada -->
+              <g transform="translate(465, 62) rotate(-8)">
+                <line x1="0" y1="-14" x2="0" y2="4" stroke="#edd191" stroke-width="2" />
+                <circle cx="0" cy="4" r="5" fill="#c89d54" />
+                <path d="M0 6 C-18 8, -22 32, -29 52 C-31 58, -35 60, -35 62 L35 62 C35 60, 31 58, 29 52 C22 32, 18 8, 0 6 Z" fill="url(#goldBell6)" />
+                <path d="M-8 14 C-13 24, -15 38, -20 54" fill="none" stroke="#fff7d6" stroke-width="2" opacity="0.55" stroke-linecap="round" />
+                <circle cx="0" cy="66" r="5.5" fill="#b8842e" />
+                <!-- Ondas de melodía y paz -->
+                <path d="M-44 26 Q-58 40 -44 54" fill="none" stroke="#ffe5a3" stroke-width="1.4" opacity="0.65" stroke-linecap="round" />
+                <path d="M-54 18 Q-72 40 -54 62" fill="none" stroke="#ffe5a3" stroke-width="1.1" opacity="0.4" stroke-linecap="round" />
+                <path d="M44 26 Q58 40 44 54" fill="none" stroke="#ffe5a3" stroke-width="1.4" opacity="0.65" stroke-linecap="round" />
+                <path d="M54 18 Q72 40 54 62" fill="none" stroke="#ffe5a3" stroke-width="1.1" opacity="0.4" stroke-linecap="round" />
+              </g>
+
+              <!-- Conejito dormido suavemente sobre un cojín cálido frente al fuego -->
+              <g transform="translate(360, 198)">
+                <ellipse cx="62" cy="30" rx="68" ry="16" fill="#6b1f25" />
+                <ellipse cx="62" cy="27" rx="64" ry="12" fill="#822930" />
+                <!-- Silueta dormida -->
+                <path d="M34 24 C34 10, 56 6, 72 12 C84 8, 95 14, 93 23 C90 29, 76 30, 62 29 C46 29, 34 28, 34 24 Z" fill="#b4e8d2" />
+                <path d="M72 12 C62 8, 48 10, 44 15 C52 17, 64 16, 74 14 Z" fill="#92cfb5" />
+                <path d="M84 18 Q88 21 91 18" fill="none" stroke="#1e302b" stroke-width="1.4" stroke-linecap="round" />
+              </g>
+            </svg>
+          </figure>
+        </div>
+
+        <!-- Párrafo 7 -->
+        <div class="stanza-block">
+          <p>Te dedico mis mas sinceros pensamientos, mi corazón danza al ritmo de la llama, una llama grande pero cálida, una llama que no quema si no que abraza las noches más frías y las perfecciona, construiré las mas finas telas nacidas de mi ser, no serán las más caras pero serás las mas suaves para que no me olvides, no te ofreceré reinos ni castillos pero te ofreceré el regalo mas honesto y puro que puede nacer de mí, un amor puro y bello, déjame enseñarte lo que un cordero fiel puede hacer para complacer a su princesa</p>
+          <figure class="poem-illustration" aria-hidden="true">
+            <!-- Ilustración 7: Silueta artística de cordero fiel, seda tejida dorada y delicada corona de filigrana -->
+            <svg viewBox="0 0 640 270">
+              <defs>
+                <linearGradient id="bg7new" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#171626" />
+                  <stop offset="55%" stop-color="#2e1d23" />
+                  <stop offset="100%" stop-color="#3c2219" />
+                </linearGradient>
+                <linearGradient id="silkFlow" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#9ad8c0" stop-opacity="0.3" />
+                  <stop offset="45%" stop-color="#fff4db" stop-opacity="0.88" />
+                  <stop offset="100%" stop-color="#f2c46d" stop-opacity="0.65" />
+                </linearGradient>
+                <radialGradient id="crownGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffe59e" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#ffe59e" stop-opacity="0" />
+                </radialGradient>
+                <filter id="blur7"><feGaussianBlur stdDeviation="8" /></filter>
+              </defs>
+              <rect width="640" height="270" fill="url(#bg7new)" />
+              <ellipse cx="320" cy="140" rx="185" ry="95" fill="#f2943d" opacity="0.16" filter="url(#blur7)" />
+
+              <!-- Telas finas y suaves flotando como seda luminosa -->
+              <path d="M40 212 C155 135, 255 215, 360 155 C455 100, 525 160, 600 120 L600 144 C525 186, 455 128, 360 182 C255 242, 155 164, 40 232 Z" fill="url(#silkFlow)" />
+              <path d="M60 185 C175 112, 275 190, 385 132 C475 84, 540 135, 605 102" fill="none" stroke="#fff7e0" stroke-width="1.2" opacity="0.55" />
+
+              <!-- Silueta elegante y suave de un cordero fiel a la izquierda -->
+              <g transform="translate(148, 128)">
+                <path d="M18 60 C12 58, 10 46, 16 38 C16 28, 25 22, 34 24 C41 18, 52 20, 58 26 C66 20, 74 22, 76 30 C78 38, 70 46, 62 48 C62 56, 56 64, 46 64 L46 82 L40 82 L40 65 L26 65 L26 82 L20 82 L20 62 Z" fill="#f5efe6" />
+                <!-- Cabecita noble inclinada con dulzura -->
+                <path d="M64 26 C72 22, 82 24, 85 32 C86 38, 80 42, 72 41 C66 40, 62 34, 64 26 Z" fill="#e6d6c5" />
+                <path d="M65 28 C58 30, 55 37, 60 39 C64 40, 67 34, 65 28 Z" fill="#d9c4b0" />
+                <circle cx="77" cy="30" r="1.6" fill="#2b1e19" />
+              </g>
+
+              <!-- Tiara / corona delicada de filigrana para su princesa a la derecha -->
+              <g transform="translate(445, 114)">
+                <circle r="58" fill="url(#crownGlow)" />
+                <path d="M-36 14 C-22 18, 22 18, 36 14 L42 -12 C28 0, 20 2, 16 -18 C10 -2, 4 0, 0 -26 C-4 0, -10 -2, -16 -18 C-20 2, -28 0, -42 -12 Z" fill="none" stroke="#f7d57c" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M-32 14 C-18 16, 18 16, 32 14" stroke="#fff3c9" stroke-width="1.2" />
+                <!-- Joyas sutiles -->
+                <circle cx="0" cy="-28" r="3" fill="#fff7d6" />
+                <circle cx="-16" cy="-20" r="2.2" fill="#b4ebd4" />
+                <circle cx="16" cy="-20" r="2.2" fill="#b4ebd4" />
+                <circle cx="-42" cy="-14" r="2" fill="#ffd98a" />
+                <circle cx="42" cy="-14" r="2" fill="#ffd98a" />
+              </g>
+
+              <!-- Destello central de amor puro -->
+              <g transform="translate(320, 86)">
+                <path d="M0 -6 C0 -12, -10 -12, -10 -4 C-10 3, 0 11, 0 11 C0 11, 10 3, 10 -4 C10 -12, 0 -12, 0 -6 Z" fill="#ffc273" opacity="0.92" />
+              </g>
+            </svg>
+          </figure>
+        </div>
+
+        <!-- Párrafo 8 -->
+        <div class="stanza-block">
+          <p>Que tu camino este rodeado siempre de las mas bellas palabras y de las mas finas fragancias de mi voz.</p>
+          <figure class="poem-illustration" aria-hidden="true">
+            <!-- Ilustración 8: Horizonte dorado de paz con flores invernales detalladas y ondas de fragancia -->
+            <svg viewBox="0 0 640 270">
+              <defs>
+                <linearGradient id="sky8new" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#11212b" />
+                  <stop offset="55%" stop-color="#273640" />
+                  <stop offset="100%" stop-color="#5c422f" />
+                </linearGradient>
+                <radialGradient id="dawn8" cx="50%" cy="62%" r="50%">
+                  <stop offset="0%" stop-color="#fff0c2" stop-opacity="0.95" />
+                  <stop offset="45%" stop-color="#f2b263" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#f2b263" stop-opacity="0" />
+                </radialGradient>
+                <filter id="blur8"><feGaussianBlur stdDeviation="6" /></filter>
+              </defs>
+              <rect width="640" height="270" fill="url(#sky8new)" />
+              <circle cx="320" cy="158" r="150" fill="url(#dawn8)" />
+              <!-- Colinas suaves -->
+              <path d="M0 198 C160 156, 300 182, 460 164 C540 155, 595 170, 640 168 L640 270 L0 270 Z" fill="#1a2c29" />
+              <!-- Sendero de luz dorada hacia el horizonte -->
+              <path d="M225 270 C282 214, 306 182, 320 158 C334 182, 358 214, 415 270 Z" fill="#ffe5a6" opacity="0.82" />
+              <path d="M255 270 C295 218, 312 186, 320 162 C328 186, 345 218, 385 270 Z" fill="#fff7db" opacity="0.55" />
+
+              <!-- Ondas finas de voz y fragancia perfumando el aire -->
+              <path d="M75 138 C165 82, 245 172, 320 112 C395 52, 475 142, 565 86" fill="none" stroke="#ffe8ad" stroke-width="1.6" opacity="0.7" />
+              <path d="M95 162 C185 110, 260 190, 335 132 C410 74, 490 156, 575 108" fill="none" stroke="#b6edd5" stroke-width="1.3" opacity="0.55" />
+
+              <!-- Rosas de invierno (heléboros) detalladas bordeando el camino -->
+              <g transform="translate(178, 224)">
+                <path d="M0 0 C-10 -12, -18 -2, -6 6 C-16 14, -4 22, 2 10 C10 22, 20 12, 8 4 C20 -4, 10 -14, 0 0 Z" fill="#eefaf4" />
+                <circle cx="1" cy="4" r="3" fill="#f2c464" />
+              </g>
+              <g transform="translate(222, 204) scale(0.75)">
+                <path d="M0 0 C-10 -12, -18 -2, -6 6 C-16 14, -4 22, 2 10 C10 22, 20 12, 8 4 C20 -4, 10 -14, 0 0 Z" fill="#dff5eb" />
+                <circle cx="1" cy="4" r="3" fill="#f2c464" />
+              </g>
+              <g transform="translate(460, 224)">
+                <path d="M0 0 C-10 -12, -18 -2, -6 6 C-16 14, -4 22, 2 10 C10 22, 20 12, 8 4 C20 -4, 10 -14, 0 0 Z" fill="#eefaf4" />
+                <circle cx="1" cy="4" r="3" fill="#f2c464" />
+              </g>
+              <g transform="translate(418, 204) scale(0.75)">
+                <path d="M0 0 C-10 -12, -18 -2, -6 6 C-16 14, -4 22, 2 10 C10 22, 20 12, 8 4 C20 -4, 10 -14, 0 0 Z" fill="#dff5eb" />
+                <circle cx="1" cy="4" r="3" fill="#f2c464" />
+              </g>
+
+              <!-- Estrellas tranquilas -->
+              <g fill="#fff5d4">
+                <circle cx="150" cy="64" r="1.6" /><circle cx="320" cy="42" r="2" />
+                <circle cx="490" cy="66" r="1.6" /><circle cx="245" cy="88" r="1.2" />
+                <circle cx="395" cy="78" r="1.2" />
+              </g>
+            </svg>
+          </figure>
+        </div>
+
+      </article>
+
+      <footer class="letter-footer" aria-hidden="true">
+        <div class="bell-divider">
+          <span class="line"></span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#c89d54">
+            <path d="M12 2l1.6 4.4L18 4.8l-1.6 4.4L21 12l-4.6 2.8L18 19.2l-4.4-1.6L12 22l-1.6-4.4L6 19.2l1.6-4.4L3 12l4.6-2.8L6 4.8l4.4 1.6L12 2z"/>
+          </svg>
+          <span class="line"></span>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================
+       1. NIEVE SUAVE Y CHISPAS DORADAS CÁLIDAS
+       ========================================= */
+    (function initAtmosphere() {
+      const canvas = document.getElementById("atmosphere-canvas");
+      const ctx = canvas.getContext("2d");
+      let width, height;
+      const snow = [];
+      const embers = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      for (let i = 0; i < 80; i++) {
+        snow.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.3 + 0.8,
+          vy: Math.random() * 0.6 + 0.25,
+          vx: (Math.random() - 0.5) * 0.3,
+          op: Math.random() * 0.55 + 0.25,
+          sway: Math.random() * Math.PI * 2
+        });
+      }
+
+      for (let i = 0; i < 24; i++) {
+        embers.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.8 + 0.8,
+          vy: -(Math.random() * 0.45 + 0.2),
+          vx: (Math.random() - 0.5) * 0.25,
+          op: Math.random() * 0.5 + 0.2,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (const f of snow) {
+          f.sway += 0.012;
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.sway) * 0.22;
+          if (f.y > height + 8) { f.y = -8; f.x = Math.random() * width; }
+          if (f.x > width + 8) f.x = -8;
+          if (f.x < -8) f.x = width + 8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 252, 245, ${f.op})`;
+          ctx.fill();
+        }
+
+        for (const e of embers) {
+          e.phase += 0.03;
+          e.y += e.vy;
+          e.x += e.vx + Math.sin(e.phase) * 0.2;
+          if (e.y < -8) { e.y = height + 8; e.x = Math.random() * width; }
+
+          const glow = e.op * (0.65 + 0.35 * Math.sin(e.phase));
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 210, 128, ${glow})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    })();
+
+    /* =====================================================================
+       2. MÚSICA NAVIDEÑA RELAJADA (Piano de fieltro + arpa + cuerdas + campanita)
+       ===================================================================== */
+    class LushChristmasMusic {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.isPlaying = false;
+        this.timer = null;
+        this.barIndex = 0;
+
+        this.bars = [
+          { arp: [174.61, 261.63, 329.63, 392.00, 440.00, 523.25], pad: [174.61, 220.00, 329.63, 392.00], mel: [[0, 440.00, 1.4], [1.4, 493.88, 0.7], [2.1, 440.00, 1.0]] },
+          { arp: [174.61, 261.63, 329.63, 440.00, 392.00, 329.63], pad: [174.61, 261.63, 329.63, 440.00], mel: [[0, 349.23, 2.8]] },
+          { arp: [146.83, 220.00, 329.63, 349.23, 440.00, 523.25], pad: [146.83, 220.00, 329.63, 349.23], mel: [[0, 440.00, 1.4], [1.4, 493.88, 0.7], [2.1, 440.00, 1.0]] },
+          { arp: [116.54, 233.08, 293.66, 349.23, 440.00, 523.25], pad: [116.54, 233.08, 349.23, 440.00], mel: [[0, 349.23, 2.8]] },
+          { arp: [130.81, 261.63, 293.66, 349.23, 392.00, 523.25], pad: [130.81, 233.08, 293.66, 392.00], mel: [[0, 587.33, 1.8], [2.0, 587.33, 1.0]] },
+          { arp: [130.81, 196.00, 261.63, 329.63, 440.00, 523.25], pad: [130.81, 261.63, 329.63, 440.00], mel: [[0, 493.88, 2.8]] },
+          { arp: [174.61, 261.63, 329.63, 392.00, 440.00, 523.25], pad: [174.61, 220.00, 329.63, 392.00], mel: [[0, 523.25, 1.8], [2.0, 523.25, 1.0]] },
+          { arp: [146.83, 220.00, 261.63, 349.23, 440.00, 523.25], pad: [146.83, 220.00, 261.63, 349.23], mel: [[0, 440.00, 2.8]] },
+          { arp: [116.54, 174.61, 261.63, 293.66, 349.23, 440.00], pad: [116.54, 233.08, 293.66, 440.00], mel: [[0, 466.16, 1.8], [2.0, 466.16, 1.0]] },
+          { arp: [196.00, 293.66, 349.23, 440.00, 523.25, 587.33], pad: [196.00, 233.08, 349.23, 440.00], mel: [[0, 587.33, 1.4], [1.4, 523.25, 0.7], [2.1, 466.16, 1.0]] },
+          { arp: [130.81, 174.61, 261.63, 329.63, 440.00, 523.25], pad: [130.81, 220.00, 329.63, 440.00], mel: [[0, 440.00, 1.4], [1.4, 493.88, 0.7], [2.1, 440.00, 1.0]] },
+          { arp: [146.83, 220.00, 329.63, 349.23, 440.00, 523.25], pad: [146.83, 220.00, 329.63, 349.23], mel: [[0, 349.23, 2.8]] },
+          { arp: [116.54, 174.61, 261.63, 293.66, 349.23, 440.00], pad: [116.54, 233.08, 293.66, 440.00], mel: [[0, 587.33, 1.8], [2.0, 587.33, 1.0]] },
+          { arp: [130.81, 233.08, 293.66, 349.23, 392.00, 523.25], pad: [130.81, 233.08, 293.66, 392.00], mel: [[0, 659.25, 1.4], [1.4, 587.33, 0.7], [2.1, 523.25, 1.0]] },
+          { arp: [174.61, 261.63, 329.63, 392.00, 440.00, 523.25], pad: [174.61, 220.00, 329.63, 392.00], mel: [[0, 440.00, 1.5], [1.5, 392.00, 1.2]] },
+          { arp: [174.61, 261.63, 329.63, 392.00, 440.00, 698.46], pad: [174.61, 261.63, 329.63, 440.00], mel: [[0, 349.23, 3.2]] }
+        ];
+      }
+
+      initContext() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.value = -16;
+        this.compressor.ratio.value = 3;
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.45;
+
+        this.warmBus = this.ctx.createBiquadFilter();
+        this.warmBus.type = "lowpass";
+        this.warmBus.frequency.value = 3200;
+
+        this.delayL = this.ctx.createDelay(2.0);
+        this.delayL.delayTime.value = 0.38;
+        this.delayR = this.ctx.createDelay(2.0);
+        this.delayR.delayTime.value = 0.54;
+
+        this.fbL = this.ctx.createGain();
+        this.fbL.gain.value = 0.36;
+        this.fbR = this.ctx.createGain();
+        this.fbR.gain.value = 0.32;
+
+        const reverbFilter = this.ctx.createBiquadFilter();
+        reverbFilter.type = "lowpass";
+        reverbFilter.frequency.value = 1450;
+
+        this.delayL.connect(reverbFilter);
+        this.delayR.connect(reverbFilter);
+        reverbFilter.connect(this.fbL);
+        reverbFilter.connect(this.fbR);
+        this.fbL.connect(this.delayR);
+        this.fbR.connect(this.delayL);
+        reverbFilter.connect(this.warmBus);
+
+        this.warmBus.connect(this.compressor);
+        this.compressor.connect(this.masterGain);
+        this.masterGain.connect(this.ctx.destination);
+      }
+
+      playFeltPiano(freq, t, dur, vol = 0.16) {
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, t);
+
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(freq * 2, t);
+
+        const g2 = this.ctx.createGain();
+        g2.gain.setValueAtTime(0.08, t);
+        g2.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2200, t);
+        filter.frequency.exponentialRampToValueAtTime(650, t + dur + 0.8);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1.4);
+
+        osc1.connect(filter);
+        osc2.connect(g2);
+        g2.connect(filter);
+        filter.connect(gain);
+
+        gain.connect(this.warmBus);
+        gain.connect(this.delayL);
+
+        osc1.start(t);
+        osc2.start(t);
+        osc1.stop(t + dur + 1.5);
+        osc2.stop(t + dur + 1.5);
+      }
+
+      playHarpPluck(freq, t) {
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1400, t);
+        filter.frequency.exponentialRampToValueAtTime(400, t + 1.6);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.055, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.0);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.warmBus);
+        gain.connect(this.delayR);
+
+        osc.start(t);
+        osc.stop(t + 2.1);
+      }
+
+      playStringsPad(freqs, t, dur) {
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(480, t);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.068, t + 1.2);
+        gain.gain.setValueAtTime(0.068, t + dur - 0.8);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1.1);
+
+        filter.connect(gain);
+        gain.connect(this.warmBus);
+
+        freqs.forEach((f, idx) => {
+          [-5, 5].forEach((detune) => {
+            const osc = this.ctx.createOscillator();
+            osc.type = idx === 0 ? "triangle" : "sawtooth";
+            osc.frequency.setValueAtTime(f * 0.5, t);
+            osc.detune.setValueAtTime(detune, t);
+            osc.connect(filter);
+            osc.start(t);
+            osc.stop(t + dur + 1.2);
+          });
+        });
+      }
+
+      playTinyBell(freq, t) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq * 2, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.028, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+
+        osc.connect(gain);
+        gain.connect(this.delayL);
+        gain.connect(this.delayR);
+        osc.start(t);
+        osc.stop(t + 2.5);
+      }
+
+      scheduleBar() {
+        if (!this.isPlaying) return;
+
+        const bar = this.bars[this.barIndex];
+        const barDuration = 3.2;
+        const now = this.ctx.currentTime + 0.06;
+
+        this.playStringsPad(bar.pad, now, barDuration);
+
+        bar.arp.forEach((freq, i) => {
+          this.playHarpPluck(freq, now + i * (barDuration / 6));
+        });
+
+        bar.mel.forEach(([offset, freq, dur]) => {
+          this.playFeltPiano(freq, now + offset, dur);
+        });
+
+        if (this.barIndex % 2 === 0) {
+          this.playTinyBell(bar.arp[bar.arp.length - 1], now + 0.3);
+        }
+
+        this.barIndex = (this.barIndex + 1) % this.bars.length;
+        this.timer = setTimeout(() => this.scheduleBar(), barDuration * 1000);
+      }
+
+      async start() {
+        this.initContext();
+        if (this.ctx.state === "suspended") {
+          await this.ctx.resume();
+        }
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+        this.masterGain.gain.linearRampToValueAtTime(0.45, this.ctx.currentTime + 0.7);
+        this.scheduleBar();
+      }
+
+      pause() {
+        this.isPlaying = false;
+        if (this.timer) clearTimeout(this.timer);
+        if (this.ctx && this.masterGain) {
+          this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+          this.masterGain.gain.linearRampToValueAtTime(0.0001, this.ctx.currentTime + 0.5);
+        }
+      }
+    }
+
+    /* =========================================
+       3. APERTURA DE SOBRE Y REVELADO DE CARTA
+       ========================================= */
+    const envelopeWrapper = document.getElementById("envelope-wrapper");
+    const envelopeCard = document.getElementById("envelope-card");
+    const letterStage = document.getElementById("letter-stage");
+    const musicBtn = document.getElementById("music-btn");
+    const musicLabel = document.getElementById("music-label");
+
+    const xmasMusic = new LushChristmasMusic();
+    let isOpened = false;
+
+    function updateMusicUI(playing) {
+      if (playing) {
+        musicBtn.classList.add("playing");
+        musicLabel.textContent = "Música: Dulce Navidad";
+      } else {
+        musicBtn.classList.remove("playing");
+        musicLabel.textContent = "Música: Pausada";
+      }
+    }
+
+    function setupScrollReveal() {
+      const blocks = document.querySelectorAll(".stanza-block");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in-view");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      blocks.forEach((b) => observer.observe(b));
+    }
+
+    async function openLetter() {
+      if (isOpened) return;
+      isOpened = true;
+
+      envelopeWrapper.classList.add("opening");
+
+      try {
+        await xmasMusic.start();
+        updateMusicUI(true);
+      } catch (e) {
+        updateMusicUI(false);
+      }
+
+      setTimeout(() => {
+        envelopeWrapper.classList.add("hidden");
+        letterStage.classList.add("visible");
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            letterStage.classList.add("revealed");
+            setupScrollReveal();
+          }, 50);
+        });
+      }, 680);
+    }
+
+    envelopeCard.addEventListener("click", openLetter);
+    envelopeCard.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openLetter();
+      }
+    });
+
+    musicBtn.addEventListener("click", async () => {
+      if (xmasMusic.isPlaying) {
+        xmasMusic.pause();
+        updateMusicUI(false);
+      } else {
+        await xmasMusic.start();
+        updateMusicUI(true);
+      }
+    });
+  </script>
+</body>
+</html>
