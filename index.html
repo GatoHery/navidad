@@ -386,6 +386,10 @@
       letter-spacing: 0.01em;
     }
 
+    .poem-signature {
+      text-align: center;
+    }
+
     .stanza-block {
       margin-bottom: 48px;
       opacity: 0;
@@ -424,7 +428,8 @@
         inset 0 0 0 1px rgba(255, 255, 255, 0.65);
     }
 
-    .poem-illustration svg {
+    .poem-illustration svg,
+    .poem-illustration img {
       display: block;
       width: 100%;
       height: auto;
@@ -1077,60 +1082,11 @@
           <p>Que tu camino este rodeado siempre de las mas bellas palabras y de las mas finas fragancias de mi voz.</p>
           <figure class="poem-illustration" aria-hidden="true">
             <!-- Ilustración 8: Horizonte dorado de paz con flores invernales detalladas y ondas de fragancia -->
-            <svg viewBox="0 0 640 270">
-              <defs>
-                <linearGradient id="sky8new" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#11212b" />
-                  <stop offset="55%" stop-color="#273640" />
-                  <stop offset="100%" stop-color="#5c422f" />
-                </linearGradient>
-                <radialGradient id="dawn8" cx="50%" cy="62%" r="50%">
-                  <stop offset="0%" stop-color="#fff0c2" stop-opacity="0.95" />
-                  <stop offset="45%" stop-color="#f2b263" stop-opacity="0.45" />
-                  <stop offset="100%" stop-color="#f2b263" stop-opacity="0" />
-                </radialGradient>
-                <filter id="blur8"><feGaussianBlur stdDeviation="6" /></filter>
-              </defs>
-              <rect width="640" height="270" fill="url(#sky8new)" />
-              <circle cx="320" cy="158" r="150" fill="url(#dawn8)" />
-              <!-- Colinas suaves -->
-              <path d="M0 198 C160 156, 300 182, 460 164 C540 155, 595 170, 640 168 L640 270 L0 270 Z" fill="#1a2c29" />
-              <!-- Sendero de luz dorada hacia el horizonte -->
-              <path d="M225 270 C282 214, 306 182, 320 158 C334 182, 358 214, 415 270 Z" fill="#ffe5a6" opacity="0.82" />
-              <path d="M255 270 C295 218, 312 186, 320 162 C328 186, 345 218, 385 270 Z" fill="#fff7db" opacity="0.55" />
-
-              <!-- Ondas finas de voz y fragancia perfumando el aire -->
-              <path d="M75 138 C165 82, 245 172, 320 112 C395 52, 475 142, 565 86" fill="none" stroke="#ffe8ad" stroke-width="1.6" opacity="0.7" />
-              <path d="M95 162 C185 110, 260 190, 335 132 C410 74, 490 156, 575 108" fill="none" stroke="#b6edd5" stroke-width="1.3" opacity="0.55" />
-
-              <!-- Rosas de invierno (heléboros) detalladas bordeando el camino -->
-              <g transform="translate(178, 224)">
-                <path d="M0 0 C-10 -12, -18 -2, -6 6 C-16 14, -4 22, 2 10 C10 22, 20 12, 8 4 C20 -4, 10 -14, 0 0 Z" fill="#eefaf4" />
-                <circle cx="1" cy="4" r="3" fill="#f2c464" />
-              </g>
-              <g transform="translate(222, 204) scale(0.75)">
-                <path d="M0 0 C-10 -12, -18 -2, -6 6 C-16 14, -4 22, 2 10 C10 22, 20 12, 8 4 C20 -4, 10 -14, 0 0 Z" fill="#dff5eb" />
-                <circle cx="1" cy="4" r="3" fill="#f2c464" />
-              </g>
-              <g transform="translate(460, 224)">
-                <path d="M0 0 C-10 -12, -18 -2, -6 6 C-16 14, -4 22, 2 10 C10 22, 20 12, 8 4 C20 -4, 10 -14, 0 0 Z" fill="#eefaf4" />
-                <circle cx="1" cy="4" r="3" fill="#f2c464" />
-              </g>
-              <g transform="translate(418, 204) scale(0.75)">
-                <path d="M0 0 C-10 -12, -18 -2, -6 6 C-16 14, -4 22, 2 10 C10 22, 20 12, 8 4 C20 -4, 10 -14, 0 0 Z" fill="#dff5eb" />
-                <circle cx="1" cy="4" r="3" fill="#f2c464" />
-              </g>
-
-              <!-- Estrellas tranquilas -->
-              <g fill="#fff5d4">
-                <circle cx="150" cy="64" r="1.6" /><circle cx="320" cy="42" r="2" />
-                <circle cx="490" cy="66" r="1.6" /><circle cx="245" cy="88" r="1.2" />
-                <circle cx="395" cy="78" r="1.2" />
-              </g>
-            </svg>
+            <img src="VRChat_2026-12-13_22-41-41.082_1920x1080.png" alt="Foto" />
           </figure>
         </div>
 
+        <p class="poem-signature">Con amor tu Corderito</p>
       </article>
 
       <footer class="letter-footer" aria-hidden="true">
